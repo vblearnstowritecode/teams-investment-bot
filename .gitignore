@@ -1,0 +1,15 @@
+# Secrets and local config
+.env
+
+# Python
+__pycache__/
+*.py[oc]
+.venv/
+
+# Local runtime artifacts
+teams_events.jsonl
+*.log
+dom_snapshot.txt
+captions_snapshot.txt
+meeting_url.txt
+.playwright-profile*/

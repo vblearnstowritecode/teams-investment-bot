@@ -1,124 +1,24 @@
 # Teams Investment Bot
 
-This is a small proof-of-concept bot for a live Microsoft Teams meeting. It watches captions and chat, detects when the bot is called, asks a local LLM service for a response, and posts the reply into Teams chat.
+## For Humans
 
-## What You Need
-
-- Windows PowerShell
-- Python 3.11+
-- `uv`
-- Google Chrome
-- A Microsoft Teams account
-- Optional: an OpenAI API key
-
-## Setup
-
-Install dependencies:
-
-```powershell
-uv sync
-```
-
-Install Playwright's browser support if needed:
-
-```powershell
-uv run playwright install
-```
-
-Create a local `.env` file from `.env.example`:
-
-```powershell
-Copy-Item .env.example .env
-```
-
-Edit `.env` and set your own key:
+A proof-of-concept bot for live Microsoft Teams meetings that watches live captions and chat, detects when it is addressed, asks a local LLM service for an answer, and posts the reply back into Teams chat.
 
 ```text
-OPENAI_API_KEY=your_key_here
-OPENAI_MODEL=gpt-5.4-mini
+Teams meeting (Chrome CDP)
+  → main.py watches live captions + chat for trigger ("bot")
+  → calls local FastAPI service (llm_service.py)
+  → posts reply into Teams meeting chat
 ```
 
-If you do not set `OPENAI_API_KEY`, the app still runs with a local fallback reply.
+**How it is put together:**
+- **Browser automation over CDP:** Connects Playwright to an authenticated Chrome window running Microsoft Teams—no bot registration or Graph API app needed.
+- **Local FastAPI reply service:** `llm_service.py` calls OpenAI (`gpt-5.4-mini` by default) or returns a local fallback reply if `OPENAI_API_KEY` is unset.
+- **Flexible triggers & modes:** Customize `--bot-name`, ignore the bot's own messages (`--bot-speaker`), or run read-only (`--watch-live` / `--capture-live-captions`).
+- **Architecture notes:** See [architecture.md](./architecture.md) for the deeper design and demo shape.
 
-## Start Chrome for CDP
+## For Agents
 
-Close existing Chrome windows first, then launch Chrome with remote debugging:
+Want exact `uv` setup, Chrome CDP launch flags, FastAPI/watcher commands, and CLI options?
 
-```powershell
-& "C:\Program Files\Google\Chrome\Application\chrome.exe" --remote-debugging-port=9222 --user-data-dir="$env:TEMP\teams-bot-chrome"
-```
-
-In that Chrome window:
-
-1. Sign into Teams.
-2. Join the Teams meeting.
-3. Open the meeting chat panel.
-4. Turn on live captions if you want spoken prompts to trigger the bot.
-
-## Start the Local LLM Service
-
-Open a second PowerShell window in this folder:
-
-```powershell
-uv run uvicorn llm_service:app --host 127.0.0.1 --port 8000
-```
-
-Optional health check:
-
-```powershell
-Invoke-RestMethod http://127.0.0.1:8000/health
-```
-
-## Start the Teams Watcher
-
-Open a third PowerShell window in this folder:
-
-```powershell
-uv run python main.py --cdp-url http://127.0.0.1:9222 --watch-live --respond-live --events-file teams_events.jsonl
-```
-
-Now ask something in Teams chat or captions with the word `bot`, for example:
-
-```text
-Hey bot, what do you think about India equities?
-```
-
-The watcher should call the local service and post the answer into Teams chat.
-
-## Useful Options
-
-Change the bot trigger name:
-
-```powershell
-uv run python main.py --cdp-url http://127.0.0.1:9222 --watch-live --respond-live --bot-name assistant
-```
-
-Ignore messages from the bot account:
-
-```powershell
-uv run python main.py --cdp-url http://127.0.0.1:9222 --watch-live --respond-live --bot-speaker "Bot Operator"
-```
-
-Capture current captions without responding:
-
-```powershell
-uv run python main.py --cdp-url http://127.0.0.1:9222 --capture-live-captions
-```
-
-Watch captions and chat without posting replies:
-
-```powershell
-uv run python main.py --cdp-url http://127.0.0.1:9222 --watch-live
-```
-
-## Files
-
-- `main.py`: Teams browser watcher and chat responder.
-- `llm_service.py`: local FastAPI reply service.
-- `architecture.md`: technical architecture and demo shape.
-- `.env.example`: example environment file.
-- `pyproject.toml` and `uv.lock`: dependency definition and lockfile.
-
-## Safety
-
-Do not share your `.env` file. It is ignored by git and is not needed in the shared package.
+👉 Read **[AGENT_REPLICATE.md](./AGENT_REPLICATE.md)**

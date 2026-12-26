@@ -21,4 +21,4 @@ Teams meeting (Chrome CDP)
 
 Want exact `uv` setup, Chrome CDP launch flags, FastAPI/watcher commands, and CLI options?
 
-👉 Read **[AGENT_REPLICATE.md](./AGENT_REPLICATE.md)**
+Read **[AGENT_REPLICATE.md](./AGENT_REPLICATE.md)**
